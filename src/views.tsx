@@ -25,7 +25,7 @@ export function Home() {
     <Heading eyebrow="Panel de preparación" title="Inicio" description="Tu estado de preparación y las prioridades de hoy."/>
     <div className="hero">
       <div className="hero-content"><div className="eyebrow"><span className="live-dot"/> PLAN DEL DÍA</div>
-        <h2>Tu misión de hoy</h2><p>{tasks.length?'Una sesión basada en tus repasos, errores y dominio del temario.':'Añade tu temario y tus preguntas para crear un plan de estudio personalizado.'}</p>
+        <h2>Tu misión de hoy</h2><p>{tasks.length?'Una sesión basada en tus repasos, errores y dominio del temario.':'Selecciona una convocatoria en Temario y empieza a estudiar para crear tu plan personalizado.'}</p>
         <button className="primary" onClick={tasks.length?start:()=>go('syllabus')}>{tasks.length?'Comenzar sesión de estudio':'Añadir temario'} <ArrowRight size={17}/></button>
       </div>
       <div className="hero-aside"><Flame size={60} strokeWidth={1.2}/><span>OPO­LAB / ACADEMY</span></div>
@@ -66,7 +66,7 @@ function ActivityChart() {
     <span>{Math.round(mins[i])||'·'}</span><i style={{height:Math.max(3,mins[i]/max*85)+'px'}}/><small>{new Date(day+'T12:00:00').toLocaleDateString('es-ES',{weekday:'short'})}</small></div>)}</div>
 }
 export function Syllabus() {
-  const {data,open}=useApp()
+  const {data,open,update}=useApp()
   const [search,setSearch]=useState(''), [tab,setTab]=useState<'topics'|'questions'|'cards'>('topics')
   const topics=visibleTopics(data).filter(t=>(t.title+' '+t.block+' '+t.notes).toLowerCase().includes(search.toLowerCase()))
   const qs=visibleQuestions(data).filter(q=>q.text.toLowerCase().includes(search.toLowerCase()))
@@ -75,12 +75,13 @@ export function Syllabus() {
     {tab==='topics'&&<button className="secondary" onClick={()=>open({type:'topicimport'})}>Importar temario</button>}
     <AddButton onClick={()=>open({type:tab==='topics'?'topic':tab==='questions'?'question':'card'})}>{tab==='topics'?'Nuevo tema':tab==='questions'?'Nueva pregunta':'Nueva tarjeta'}</AddButton></Heading>
     <div className="toolbar"><div className="tabs">{(['topics','questions','cards'] as const).map((v,i)=><button className={tab===v?'active':''} key={v} onClick={()=>setTab(v)}>{['Temas','Preguntas','Tarjetas'][i]}</button>)}</div>
+      <select aria-label="Convocatoria de estudio" value={data.settings.activeCall} onChange={e=>update(d=>{d.settings.activeCall=e.target.value})}><option value="">Todas las convocatorias</option>{data.calls.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select>
       <input className="search" placeholder="Buscar en la biblioteca…" value={search} onChange={e=>setSearch(e.target.value)}/>
       {tab==='questions'&&<button className="secondary" onClick={()=>open({type:'bank'})}>Importar / exportar</button>}</div>
     {tab==='topics'&&(!topics.length?<Empty title="Sin temas disponibles" text="Crea un tema para guardar apuntes, documentos y preguntas." action="Nuevo tema" onAction={()=>open({type:'topic'})}/>:
       [...new Set(topics.map(t=>t.block))].map(block=><section className="panel library-group" key={block}><div className="section-head"><h2><Layers size={18}/> {block}</h2></div>
         {topics.filter(t=>t.block===block).sort((a,b)=>Number(!!a.parentId)-Number(!!b.parentId)).map(t=><button className={'library-row '+(t.parentId?'nested':'')} key={t.id} onClick={()=>open({type:'topic',id:t.id})}>
-          <div><strong>{t.title}</strong><small>{t.read?'Leído':'Sin leer'} · {masteryLabel(mastery(t.id,data))} · {data.questions.filter(q=>q.topicId===t.id).length} preguntas</small></div><Pencil size={16}/></button>)}</section>))}
+          <div><strong>{t.title}</strong><small>{data.calls.find(c=>c.id===t.callId)?.name||'Sin convocatoria'} · {t.read?'Leído':'Sin leer'} · {masteryLabel(mastery(t.id,data))} · {data.questions.filter(q=>q.topicId===t.id).length} preguntas</small></div><Pencil size={16}/></button>)}</section>))}
     {tab==='questions'&&(!qs.length?<Empty title="Banco vacío" text="Añade preguntas manualmente o importa un archivo." action="Nueva pregunta" onAction={()=>open({type:'question'})}/>:
       <div className="panel">{qs.map(q=><button className="library-row" key={q.id} onClick={()=>open({type:'question',id:q.id})}><div><strong>{q.text}</strong><small>{data.topics.find(t=>t.id===q.topicId)?.title} · {q.kind==='official'?'Oficial':q.kind==='ai'?'IA':'Práctica'}</small></div><Pencil size={16}/></button>)}</div>)}
     {tab==='cards'&&(!cards.length?<Empty title="Sin tarjetas" text="Crea tarjetas para programar repasos espaciados." action="Nueva tarjeta" onAction={()=>open({type:'card'})}/>:

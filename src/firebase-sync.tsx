@@ -64,7 +64,7 @@ export function FirebaseSync() {
       }
       if(!remote||changed||choice==='local') {
         const box=await seal(local,pass)
-        if(enc.encode(box).length>950000)throw new Error('La copia supera el límite de la nube. Exporta una copia local y reduce los archivos adjuntos.')
+        if(enc.encode(box).length>850000)throw new Error('La copia supera el límite de la nube. Exporta una copia local y reduce los archivos adjuntos.')
         await s.fs.runTransaction(s.db,async(tx:any)=>{
           const latest=await tx.get(ref), value=latest.exists()?latest.data().box:null
           if(value!==remote)throw new Error('La nube cambió durante la sincronización. Reintenta.')
