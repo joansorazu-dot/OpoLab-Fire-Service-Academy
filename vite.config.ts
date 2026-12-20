@@ -12,10 +12,14 @@ function offlineApp(): Plugin {
     generateBundle(_, bundle) {
       const lawsDir=resolve('public/study-laws')
       const lawFiles=readdirSync(lawsDir).filter(n=>n.endsWith('.json')).sort()
+      const manualsDir=resolve('public/study-manuals')
+      const manualFiles=readdirSync(manualsDir).filter(n=>n.endsWith('.pdf')).sort()
       const lawHash=createHash('sha256')
       lawFiles.forEach(n=>lawHash.update(readFileSync(resolve(lawsDir,n))))
+      manualFiles.forEach(n=>lawHash.update(readFileSync(resolve(manualsDir,n))))
       const assets = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png',
         ...lawFiles.map(n=>'./study-laws/'+n),
+        ...manualFiles.map(n=>'./study-manuals/'+n),
         ...Object.keys(bundle).map(name => './' + name)]
       const version = Object.keys(bundle).filter(n => n.endsWith('.js')).join('|')+lawHash.digest('hex').slice(0,12)
       this.emitFile({ type: 'asset', fileName: 'sw.js', source:

@@ -65,7 +65,8 @@ export const dataSchema = z.object({
   errors: z.array(errorSchema), sessions: z.array(sessionSchema), exams: z.array(examSchema),
   tasks: z.array(taskSchema), documents: z.array(documentSchema),
   settings: z.object({ activeCall: str, examDate: str, hours: z.number().min(0).max(168),
-    days: z.array(z.number().int().min(0).max(6)), sessionMinutes: z.number().min(5).max(240) })
+    days: z.array(z.number().int().min(0).max(6)), sessionMinutes: z.number().min(5).max(240),
+    readingPositions: z.record(z.number().int().min(1)).default({}) })
 })
 export type AppData = z.infer<typeof dataSchema>
 export const defaultConfig = (): ExamConfig => ({
@@ -74,7 +75,7 @@ export const defaultConfig = (): ExamConfig => ({
 export const emptyData = (): AppData => ({
   version: 1, seedVersion: 0, topics: [], questions: [], cards: [], attempts: [], calls: [], errors: [],
   sessions: [], exams: [], tasks: [], documents: [],
-  settings: { activeCall: '', examDate: '', hours: 10, days: [1,2,3,4,5,6], sessionMinutes: 25 }
+  settings: { activeCall: '', examDate: '', hours: 10, days: [1,2,3,4,5,6], sessionMinutes: 25, readingPositions: {} }
 })
 export const uid = () => globalThis.crypto?.randomUUID?.() || Date.now().toString(36) + Math.random().toString(36).slice(2)
 export const nowISO = () => new Date().toISOString()

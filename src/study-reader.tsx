@@ -3,6 +3,8 @@ import { ArrowLeft, ArrowRight, BookOpen, Check, ChevronDown, FileText, Pencil, 
 import { useApp } from './ui'
 import { nowISO, uid } from './model'
 import { lessonForTopic, normIdsForTopic } from './study-library'
+import { manualsForTopic } from './study-manuals'
+import { ManualReader } from './study-pdf-reader'
 
 type NormBlock={title:string;text:string}
 type NormDoc={title:string;source:string;cutoff?:string;edition?:string;format?:string;blocks:NormBlock[]}
@@ -44,6 +46,7 @@ export function StudyReader({topicId}:{topicId:string}) {
   const topic=data.topics.find(t=>t.id===topicId)
   const lesson=useMemo(()=>topic?lessonForTopic(topic.id,topic.title):undefined,[topic?.id,topic?.title])
   const norms=topic?normIdsForTopic(topic.id,topic.title):[]
+  const manuals=topic?manualsForTopic(topic.id,topic.title):[]
   const [selected,setSelected]=useState<number|null>(null)
   const started=useRef(Date.now())
   useEffect(()=>{setSelected(null);started.current=Date.now()},[topicId])
@@ -88,6 +91,7 @@ export function StudyReader({topicId}:{topicId:string}) {
         <details open><summary><BookOpen size={17}/> Contenido <ChevronDown size={15}/></summary>
           <div className="study-toc">{lesson?.sections.map(([title],i)=><button key={i} onClick={()=>jump('study-section-'+i)}>{i+1}. {title}</button>)}
             {!!norms.length&&<button onClick={()=>jump('study-norms')}>Textos normativos</button>}
+            {!!manuals.length&&<button onClick={()=>jump('study-manuals')}>Manuales completos</button>}
             {!!documents.length&&<button onClick={()=>jump('study-docs')}>Documentos guardados</button>}
             {check&&<button onClick={()=>jump('study-check')}>Autoevaluación</button>}
           </div>
@@ -107,6 +111,12 @@ export function StudyReader({topicId}:{topicId:string}) {
         {!!norms.length&&<section className="study-section" id="study-norms"><div className="eyebrow">Consulta dentro de OpoLab</div>
           <h2>Textos normativos</h2><p className="muted">Se muestran las ediciones indicadas. Comprueba el alcance y las exclusiones de cada convocatoria.</p>
           {norms.map(n=><NormReader key={n} number={n}/>)}
+        </section>}
+        {!!manuals.length&&<section className="study-section" id="study-manuals">
+          <div className="eyebrow">Biblioteca técnica</div><h2>Manuales de estudio</h2>
+          <p className="muted">Abre las páginas, busca conceptos y continúa desde la última página guardada.</p>
+          {manuals.map(m=><ManualReader key={m.id} manual={m} position={data.settings.readingPositions[m.id]??1}
+            onPosition={n=>update(d=>{d.settings.readingPositions[m.id]=n})}/>)}
         </section>}
         {!!documents.length&&<section className="study-section" id="study-docs"><h2>Documentos guardados</h2>
           {documents.map(d=><details className="document-reading" key={d.id}><summary><FileText size={16}/> {d.name}</summary>
