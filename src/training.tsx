@@ -3,6 +3,8 @@ import { ArrowLeft, ArrowRight, Bookmark, Flag, Clock, Check } from 'lucide-reac
 import { useApp, Heading, Empty, type Launch } from './ui'
 import { examQuestions, priorityQuestions, recovered, errorIds, shuffle, scoreExam, recordSession } from './engine'
 import { defaultConfig, nowISO, uid, visibleQuestions, visibleTopics, type Attempt, type ExamConfig, type Question } from './model'
+import { TrainingPrompt } from './training-prompt'
+import { trainingPromptScope } from './training-routine'
 
 type Confidence = Attempt['confidence']
 type Run = { questions:Question[]; reserves:Question[]; config:ExamConfig; exam:boolean; immediate:boolean; started:number }
@@ -29,6 +31,7 @@ export function Training({ launch }: {launch:Launch}) {
   }
   if(run)return <Session run={run} onClose={()=>setRun(null)}/>
   return <><Heading eyebrow={exam?'Evaluación':'Práctica activa'} title={exam?'Simulacros':'Entrenamiento'} description={exam?'Configura las condiciones de la convocatoria.':'Practica con tu banco y adapta cada sesión a tu objetivo.'}/>
+    {!exam&&<TrainingPrompt key={trainingPromptScope(data)}/>}
     {exam?<ExamSetup onStart={setRun}/>:<div className="panel setup">
       <h2>Configurar sesión</h2>
       <div className="mode-grid">{(['free','adaptive','quick','weak'] as const).map((m,i)=><button key={m} className={'mode '+(mode===m?'selected':'')} onClick={()=>{setMode(m);if(m==='quick')setCount(5);setMessage('')}}>

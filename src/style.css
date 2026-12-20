@@ -72,3 +72,12 @@ input,textarea,select{background:#141518;border:1px solid #383a40;border-radius:
 .pdf-expanded .pdf-toolbar,.pdf-expanded .pdf-search,.pdf-expanded .pdf-results{flex-shrink:0}
 @media(max-width:760px){.manual-card{padding:10px}.pdf-viewport{max-height:65vh;padding:5px}.pdf-toolbar-divider{display:none}.manual-actions{gap:8px}}
 
+.training-prompt{max-width:850px;margin-bottom:16px;border-color:#554038}
+.prompt-heading{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+.prompt-heading .metric-icon{color:#ff987c;background:#34251f}
+.training-prompt h3{margin-top:16px;font-size:clamp(17px,2vw,22px);line-height:1.4}
+.prompt-feedback{margin-top:12px;padding:13px;border-radius:9px}
+.prompt-feedback.success{background:#192b22;border:1px solid #39694d;color:#b4e7c7}
+.prompt-feedback p{margin:6px 0;font-size:14px}
+.prompt-feedback .secondary{margin-top:6px}
+
