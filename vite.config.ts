@@ -1,5 +1,8 @@
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
+import { readdirSync, readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { createHash } from 'node:crypto'
 
 // The build lists its own hashed assets so an installed app works offline after its first load.
 function offlineApp(): Plugin {
@@ -7,9 +10,14 @@ function offlineApp(): Plugin {
     name: 'opolab-offline',
     apply: 'build',
     generateBundle(_, bundle) {
+      const lawsDir=resolve('public/study-laws')
+      const lawFiles=readdirSync(lawsDir).filter(n=>n.endsWith('.json')).sort()
+      const lawHash=createHash('sha256')
+      lawFiles.forEach(n=>lawHash.update(readFileSync(resolve(lawsDir,n))))
       const assets = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png',
+        ...lawFiles.map(n=>'./study-laws/'+n),
         ...Object.keys(bundle).map(name => './' + name)]
-      const version = Object.keys(bundle).filter(n => n.endsWith('.js')).join('|')
+      const version = Object.keys(bundle).filter(n => n.endsWith('.js')).join('|')+lawHash.digest('hex').slice(0,12)
       this.emitFile({ type: 'asset', fileName: 'sw.js', source:
         'const CACHE=' + JSON.stringify('opolab-' + version) + ';const FILES=' + JSON.stringify(assets) + ';' +
         "self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));" +

@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, type ReactNode } from 'react'
 import { X, Plus, BookOpen, ArrowRight } from 'lucide-react'
 import type { AppData } from './model'
 
-export type View = 'home'|'syllabus'|'training'|'exams'|'review'|'errors'|'stats'|'plan'|'calls'|'settings'
+export type View = 'home'|'syllabus'|'study'|'training'|'exams'|'review'|'errors'|'stats'|'plan'|'calls'|'settings'
 export type ModalState = { type: 'topic'|'question'|'card'|'call'|'task'|'note'|'timer'|'bank'|'topicimport'; id?: string; topicId?: string }
 export type Launch = { mode: 'free'|'adaptive'|'quick'|'weak'|'exam'; topicId?: string }
 export type Api = {
@@ -13,6 +13,7 @@ export type Api = {
   open: (modal: ModalState) => void
   notify: (message: string) => void
   launch: (config: Launch) => void
+  study: (topicId: string) => void
 }
 export const AppContext = createContext<Api>(null!)
 export const useApp = () => useContext(AppContext)

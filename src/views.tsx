@@ -3,6 +3,7 @@ import { Activity, ArrowRight, BookOpen, CalendarDays, Check, ChevronRight, Cloc
 import { AddButton, Empty, Heading, formatDate, percent, useApp, type View } from './ui'
 import { addDays, localDay, uid, visibleCards, visibleQuestions, visibleTopics, type PlanTask } from './model'
 import { dailyPlan, errorIds, isDue, mastery, masteryLabel, recovered, reviewCard, Rating, shuffle, weeklyMinutes } from './engine'
+import { lessonForTopic } from './study-library'
 
 const taskViews:Record<PlanTask['kind'],View>={study:'syllabus',review:'review',test:'training',exam:'exams',errors:'errors'}
 export function Home() {
@@ -66,9 +67,12 @@ function ActivityChart() {
     <span>{Math.round(mins[i])||'·'}</span><i style={{height:Math.max(3,mins[i]/max*85)+'px'}}/><small>{new Date(day+'T12:00:00').toLocaleDateString('es-ES',{weekday:'short'})}</small></div>)}</div>
 }
 export function Syllabus() {
-  const {data,open,update}=useApp()
+  const {data,open,update,study}=useApp()
   const [search,setSearch]=useState(''), [tab,setTab]=useState<'topics'|'questions'|'cards'>('topics')
-  const topics=visibleTopics(data).filter(t=>(t.title+' '+t.block+' '+t.notes).toLowerCase().includes(search.toLowerCase()))
+  const topics=visibleTopics(data).filter(t=>{
+    const lesson=lessonForTopic(t.id,t.title)
+    return (t.title+' '+t.block+' '+t.notes+' '+(lesson?.sections.flat().join(' ')??'')).toLowerCase().includes(search.toLowerCase())
+  })
   const qs=visibleQuestions(data).filter(q=>q.text.toLowerCase().includes(search.toLowerCase()))
   const cards=visibleCards(data).filter(c=>(c.front+' '+c.back).toLowerCase().includes(search.toLowerCase()))
   return <><Heading eyebrow="Biblioteca" title="Temario" description="Organiza tus temas, fuentes y materiales de estudio.">
@@ -80,8 +84,11 @@ export function Syllabus() {
       {tab==='questions'&&<button className="secondary" onClick={()=>open({type:'bank'})}>Importar / exportar</button>}</div>
     {tab==='topics'&&(!topics.length?<Empty title="Sin temas disponibles" text="Crea un tema para guardar apuntes, documentos y preguntas." action="Nuevo tema" onAction={()=>open({type:'topic'})}/>:
       [...new Set(topics.map(t=>t.block))].map(block=><section className="panel library-group" key={block}><div className="section-head"><h2><Layers size={18}/> {block}</h2></div>
-        {topics.filter(t=>t.block===block).sort((a,b)=>Number(!!a.parentId)-Number(!!b.parentId)).map(t=><button className={'library-row '+(t.parentId?'nested':'')} key={t.id} onClick={()=>open({type:'topic',id:t.id})}>
-          <div><strong>{t.title}</strong><small>{data.calls.find(c=>c.id===t.callId)?.name||'Sin convocatoria'} · {t.read?'Leído':'Sin leer'} · {masteryLabel(mastery(t.id,data))} · {data.questions.filter(q=>q.topicId===t.id).length} preguntas</small></div><Pencil size={16}/></button>)}</section>))}
+        {topics.filter(t=>t.block===block).sort((a,b)=>Number(!!a.parentId)-Number(!!b.parentId)).map(t=><div className={'topic-row '+(t.parentId?'nested':'')} key={t.id}>
+          <button className="topic-open" onClick={()=>study(t.id)}><BookOpen size={19}/>
+            <span><strong>{t.title}</strong><small>{data.calls.find(c=>c.id===t.callId)?.name||'Sin convocatoria'} · {t.read?'Leído':'Sin leer'} · {masteryLabel(mastery(t.id,data))} · {data.questions.filter(q=>q.topicId===t.id).length} preguntas</small></span><ChevronRight size={17}/>
+          </button><button className="icon-btn" aria-label={'Editar '+t.title} onClick={()=>open({type:'topic',id:t.id})}><Pencil size={16}/></button>
+        </div>)}</section>))}
     {tab==='questions'&&(!qs.length?<Empty title="Banco vacío" text="Añade preguntas manualmente o importa un archivo." action="Nueva pregunta" onAction={()=>open({type:'question'})}/>:
       <div className="panel">{qs.map(q=><button className="library-row" key={q.id} onClick={()=>open({type:'question',id:q.id})}><div><strong>{q.text}</strong><small>{data.topics.find(t=>t.id===q.topicId)?.title} · {q.kind==='official'?'Oficial':q.kind==='ai'?'IA':'Práctica'}</small></div><Pencil size={16}/></button>)}</div>)}
     {tab==='cards'&&(!cards.length?<Empty title="Sin tarjetas" text="Crea tarjetas para programar repasos espaciados." action="Nueva tarjeta" onAction={()=>open({type:'card'})}/>:

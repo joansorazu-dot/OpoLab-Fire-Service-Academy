@@ -6,7 +6,7 @@ describe('Biblioteca inicial',()=>{
   it('genera datos válidos con referencias y preguntas relacionadas',()=>{
     const d=withSeed(emptyData())
     expect(dataSchema.safeParse(d).success).toBe(true)
-    expect(d.seedVersion).toBe(2)
+    expect(d.seedVersion).toBe(3)
     expect(d.calls.length).toBe(6)
     expect(d.questions.length).toBeGreaterThan(50)
     for(const q of d.questions){

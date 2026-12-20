@@ -1,4 +1,5 @@
 import { addBizkaia } from './bizkaia-seed'
+import { addStudyChapters } from './study-seed'
 import { defaultConfig, type AppData, type Call, type Topic, type Question } from './model'
 
 const sources={
@@ -73,7 +74,7 @@ const practice:[string,string,string[],number][]=[
 ]
 export function withSeed(data:AppData):AppData {
   const d=structuredClone(data)
-  if(d.seedVersion>=1)return addBizkaia(d)
+  if(d.seedVersion>=1)return addStudyChapters(addBizkaia(d))
   for(const c of calls) if(!d.calls.some(x=>x.id==='seed-'+c.id)) {
     const item:Call={...c,id:'seed-'+c.id,published:'',deadline:'',examDate:'',requirements:'Consultar bases oficiales.',
       licences:'Consultar bases oficiales.',evaluation:'Consultar bases oficiales.',updated:checked,checklist:[],config:defaultConfig()}
@@ -97,6 +98,6 @@ export function withSeed(data:AppData):AppData {
     d.cards.push({id:'card-'+id,topicId:t.id,front:text,back:options[correct],source:t.source,page:'',due:'',schedule:'',lastReview:'',updated:checked})
   }
   d.seedVersion=1
-  return addBizkaia(d)
+  return addStudyChapters(addBizkaia(d))
 }
 
