@@ -2,8 +2,17 @@ import { visibleQuestions, type AppData, type Question } from './model'
 
 export const trainingPromptScope = (data:AppData) => data.settings.activeCall ? 'call:'+data.settings.activeCall : 'all'
 
+export function trainingPromptPool(data:AppData):Question[] {
+  const eligible=(q:Question)=>q.kind!=='ai'||q.reviewed
+  const active=visibleQuestions(data).filter(eligible)
+  if(active.length)return active
+  // An empty or removed convocatoria must not hide the routine altogether.
+  const topics=new Set(data.topics.map(t=>t.id))
+  return data.questions.filter(q=>topics.has(q.topicId)&&eligible(q))
+}
+
 export function pickTrainingPrompt(data:AppData,random:()=>number=Math.random):Question|undefined {
-  const pool=visibleQuestions(data).filter(q=>q.kind!=='ai'||q.reviewed)
+  const pool=trainingPromptPool(data)
   if(!pool.length)return undefined
   const saved=data.settings.trainingPrompts[trainingPromptScope(data)]
   const pending=pool.find(q=>q.id===saved?.pendingId)

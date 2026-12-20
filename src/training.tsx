@@ -4,13 +4,14 @@ import { useApp, Heading, Empty, type Launch } from './ui'
 import { examQuestions, priorityQuestions, recovered, errorIds, shuffle, scoreExam, recordSession } from './engine'
 import { defaultConfig, nowISO, uid, visibleQuestions, visibleTopics, type Attempt, type ExamConfig, type Question } from './model'
 import { TrainingPrompt } from './training-prompt'
-import { trainingPromptScope } from './training-routine'
+import { useTrainingVisit } from './training-visit'
 
 type Confidence = Attempt['confidence']
 type Run = { questions:Question[]; reserves:Question[]; config:ExamConfig; exam:boolean; immediate:boolean; started:number }
 const clockText=(ms:number)=>{const s=Math.max(0,Math.ceil(ms/1000));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
 export function Training({ launch }: {launch:Launch}) {
   const {data,go}=useApp()
+  const {setVisit}=useTrainingVisit()
   const [mode,setMode]=useState<Launch['mode']>(launch.mode)
   const [run,setRun]=useState<Run|null>(null)
   const [topic,setTopic]=useState(launch.topicId??'')
@@ -27,11 +28,12 @@ export function Training({ launch }: {launch:Launch}) {
     if(!pool.length){setMessage('No hay preguntas disponibles con estos filtros. Añade preguntas al banco o cambia la selección.');return}
     const config={...defaultConfig(),count,minutes:minutes||1440}
     const ordered=mode==='adaptive'||mode==='weak'?priorityQuestions(data).filter(q=>pool.some(p=>p.id===q.id)):shuffle(pool)
+    setVisit(null)
     setRun({questions:ordered.slice(0,count),reserves:[],config,exam:false,immediate,started:Date.now()})
   }
   if(run)return <Session run={run} onClose={()=>setRun(null)}/>
   return <><Heading eyebrow={exam?'Evaluación':'Práctica activa'} title={exam?'Simulacros':'Entrenamiento'} description={exam?'Configura las condiciones de la convocatoria.':'Practica con tu banco y adapta cada sesión a tu objetivo.'}/>
-    {!exam&&<TrainingPrompt key={trainingPromptScope(data)}/>}
+    {!exam&&<TrainingPrompt/>}
     {exam?<ExamSetup onStart={setRun}/>:<div className="panel setup">
       <h2>Configurar sesión</h2>
       <div className="mode-grid">{(['free','adaptive','quick','weak'] as const).map((m,i)=><button key={m} className={'mode '+(mode===m?'selected':'')} onClick={()=>{setMode(m);if(m==='quick')setCount(5);setMessage('')}}>

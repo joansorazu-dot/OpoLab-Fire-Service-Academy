@@ -40,6 +40,8 @@ describe('pregunta recurrente de entrenamiento',()=>{
     d.settings.activeCall=''
     expect(pickTrainingPrompt(d,()=>.99)?.id).toBe('a')
     d.settings.activeCall='missing'
+    expect(pickTrainingPrompt(d,()=>0)?.id).toBe('a')
+    d.questions=[]
     expect(pickTrainingPrompt(d)).toBeUndefined()
   })
   it('prioriza fallos y descarta preguntas de IA pendientes de revisión',()=>{

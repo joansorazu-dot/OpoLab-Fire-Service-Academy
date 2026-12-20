@@ -4,6 +4,7 @@ import { AddButton, Empty, Heading, formatDate, percent, useApp, type View } fro
 import { addDays, localDay, uid, visibleCards, visibleQuestions, visibleTopics, type PlanTask } from './model'
 import { dailyPlan, errorIds, isDue, mastery, masteryLabel, recovered, reviewCard, Rating, shuffle, weeklyMinutes } from './engine'
 import { lessonForTopic } from './study-library'
+import { TrainingPrompt } from './training-prompt'
 
 const taskViews:Record<PlanTask['kind'],View>={study:'syllabus',review:'review',test:'training',exam:'exams',errors:'errors'}
 export function Home() {
@@ -31,6 +32,7 @@ export function Home() {
       </div>
       <div className="hero-aside"><Flame size={60} strokeWidth={1.2}/><span>OPO­LAB / ACADEMY</span></div>
     </div>
+    <TrainingPrompt/>
     <div className="metric-grid">
       {[{label:'Dominio estimado',v:percent(level),icon:<Target size={18}/>,sub:level===null?'Sin evaluar':masteryLabel(level)},
         {label:'Temario leído',v:percent(read),icon:<BookOpen size={18}/>,sub:topics.length+' temas registrados'},

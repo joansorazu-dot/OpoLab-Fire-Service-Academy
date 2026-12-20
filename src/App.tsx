@@ -10,6 +10,7 @@ import { Settings } from './settings'
 import { withSeed } from './seed'
 import { FirebaseSync } from './firebase-sync'
 import { StudyReader } from './study-reader'
+import { TrainingVisitProvider } from './training-visit'
 
 const navigation=[
   {id:'home',label:'Inicio',icon:House},{id:'syllabus',label:'Temario',icon:BookOpen},
@@ -53,7 +54,7 @@ export function App() {
   const currentLabel=view==='study'?'Estudio del tema':navigation.find(n=>n.id===view)?.label
   if(failure)return <main className="fatal"><h1>No se pudieron abrir los datos</h1><p>{failure}</p><button className="secondary" onClick={()=>location.reload()}>Reintentar</button></main>
   if(!ready)return <main className="fatal">Abriendo OpoLab…</main>
-  return <AppContext.Provider value={{data,update,replace,go,open:setModal,notify,launch:start,study}}>
+  return <AppContext.Provider value={{data,update,replace,go,open:setModal,notify,launch:start,study}}><TrainingVisitProvider>
     <div className="app-shell">
       <aside className="sidebar">
         <div className="brand"><div className="brand-mark"><Flame size={25} strokeWidth={2.2}/></div><div><strong>OpoLab</strong><small>FIRE SERVICE ACADEMY</small></div></div>
@@ -81,5 +82,5 @@ export function App() {
       {modal&&<Forms key={modal.type+(modal.id??'')} modal={modal} close={()=>setModal(null)}/>}
       {notice&&<div role="status" className="toast">{notice}</div>}
     </div>
-  </AppContext.Provider>
+  </TrainingVisitProvider></AppContext.Provider>
 }
