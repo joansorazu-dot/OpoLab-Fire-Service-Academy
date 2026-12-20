@@ -1,5 +1,12 @@
 Añadir este bloque DENTRO de match /databases/{database}/documents de las reglas existentes. Conservar todas las demás reglas del proyecto compartido.
 
-match /opolabProgressV1/{uid} {
-  allow read, write: if request.auth != null && request.auth.uid == uid;
+match /opolabProgressV1/{userId} {
+  allow read: if request.auth != null && request.auth.uid == userId;
+  allow create, update: if request.auth != null
+    && request.auth.uid == userId
+    && request.resource.data.keys().hasOnly(['box', 'updatedAt'])
+    && request.resource.data.box is string
+    && request.resource.data.box.size() < 900000
+    && request.resource.data.updatedAt is timestamp;
+  allow delete: if false;
 }
